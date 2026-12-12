@@ -43,6 +43,15 @@ BRUSETH, Ingrid Helene Teige
 STOKKER-MADAR, Norah Olivia`,
 [[7, 'Ingrid Helene Teige Bruseth', false], [19, 'Norah Olivia Stokker-Madar', false]]);
 
+t('Google Lens (Android): alle nummer først, så alle navn',
+`5
+7
+88
+Melani Gjorgievski
+Ingrid Helene Teige Bruseth (C)
+Olivia Kathleen Klommestein`,
+[[5, 'Melani Gjorgievski', false], [7, 'Ingrid Helene Teige Bruseth', true], [88, 'Olivia Kathleen Klommestein', false]]);
+
 t('Tom tekst', '', []);
 
 console.log(`OK – ${n} tester passerte`);
