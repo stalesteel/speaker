@@ -100,7 +100,11 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .roster span{flex:1}
 .roster small{color:var(--mute)}
 .roster button{min-height:44px;min-width:44px;padding:0;background:transparent;color:var(--mute);font-size:18px}
-.roster button:disabled{opacity:.25}
+.roster .handle{touch-action:none;cursor:grab;font-size:24px;color:var(--ink);user-select:none;-webkit-user-select:none}
+.roster li.drag{position:relative;z-index:2;background:var(--card);box-shadow:0 6px 18px rgba(0,0,0,.25);border-radius:8px;transition:none}
+.roster li.drag .handle{cursor:grabbing}
+.roster.dragging li:not(.drag){transition:transform .15s}
+.roster.dragging{user-select:none;-webkit-user-select:none}
 .sortb{margin-top:8px;background:transparent;border:1px solid var(--line);font-weight:600}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .tcard{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--ce);border-radius:14px;overflow:hidden;margin-bottom:12px}
@@ -209,7 +213,7 @@ function setups(){
     <div class="go"><button data-read="${i}">Les inn liste</button>${t.players.length?`<button class="done" data-done="${i}">Ferdig</button>`:''}</div>
     <div class="stamp">${stamp(t)}</div>
     ${d.length?`<div class="warn">⚠ Samme nummer på flere spillere: ${d.map(esc).join(', ')}</div>`:''}
-    ${t.players.length?`<details data-det="${i}"${openD.has(i)?' open':''}><summary>Vis og organiser spillere</summary><p class="mute" style="margin:2px 0 0">Flytt med pilene for å endre rekkefølgen spillerne vises i.</p><ul class="roster">${t.players.map((p,k,arr)=>`<li><input data-num="${i}:${k}" inputmode="numeric" maxlength="2" value="${p.n}" class="${d.includes(String(p.n))?'bad':''}" aria-label="Nummer"><span>${esc(p.name)}${p.c?' <small>kaptein</small>':''}</span><button data-mv="${i}:${k}:-1" aria-label="Flytt opp"${k?'':' disabled'}>↑</button><button data-mv="${i}:${k}:1" aria-label="Flytt ned"${k<arr.length-1?'':' disabled'}>↓</button><button data-del="${i}:${k}" aria-label="Fjern">✕</button></li>`).join('')}</ul><button class="sortb" data-sort="${i}">Sorter etter nummer</button></details>`:''}
+    ${t.players.length?`<details data-det="${i}"${openD.has(i)?' open':''}><summary>Vis og organiser spillere</summary><p class="mute" style="margin:2px 0 0">Hold og dra i ≡ for å endre rekkefølgen spillerne vises i.</p><ul class="roster">${t.players.map((p,k,arr)=>`<li><input data-num="${i}:${k}" inputmode="numeric" maxlength="2" value="${p.n}" class="${d.includes(String(p.n))?'bad':''}" aria-label="Nummer"><span>${esc(p.name)}${p.c?' <small>kaptein</small>':''}</span><button data-del="${i}:${k}" aria-label="Fjern">✕</button><button class="handle" data-drag="${i}:${k}" aria-label="Flytt ${esc(p.name)} (dra, eller bruk piltastene)">≡</button></li>`).join('')}</ul><button class="sortb" data-sort="${i}">Sorter etter nummer</button></details>`:''}
   </div>`}).join('');
 }
 function find(v){if(!v)return null;return st.teams[st.cur].players.find(p=>p.n===+v)||{miss:v}}
@@ -248,8 +252,7 @@ $('setups').addEventListener('click',e=>{
   const r=e.target.closest('[data-read]'),c=e.target.closest('[data-col]'),d=e.target.closest('[data-del]'),ed=e.target.closest('[data-edit]'),dn=e.target.closest('[data-done]');
   if(ed){edit.add(+ed.dataset.edit);setups();document.querySelector(`[data-name="${ed.dataset.edit}"]`)?.closest('.setup').scrollIntoView({block:'start',behavior:'smooth'});return}
   if(dn){edit.delete(+dn.dataset.done);setups();return}
-  const mv=e.target.closest('[data-mv]'),so=e.target.closest('[data-sort]');
-  if(mv){const [i,k,dir]=mv.dataset.mv.split(':').map(Number),P=st.teams[i].players,j=k+dir;if(j<0||j>=P.length)return;[P[k],P[j]]=[P[j],P[k]];all();document.querySelector(`[data-mv="${i}:${j}:${dir}"]`)?.focus();return}
+  const so=e.target.closest('[data-sort]');
   if(so){st.teams[+so.dataset.sort].players.sort((x,y)=>x.n-y.n);all();return}
   if(r){const i=+r.dataset.read,ta=document.querySelector(`[data-ta="${i}"]`);const p=parse(ta.value);
     if(!p.length){ta.style.borderColor='var(--warn)';ta.placeholder='Fant ingen spillere – prøv å lime inn på nytt';ta.value='';return}
@@ -257,6 +260,37 @@ $('setups').addEventListener('click',e=>{
   if(c){const [i,j]=c.dataset.col.split(':').map(Number);st.teams[i].col=j;all()}
   if(d){const [i,k]=d.dataset.del.split(':').map(Number);st.teams[i].players.splice(k,1);all()}
 });
+function movePlayer(i,from,to){const P=st.teams[i].players;if(to===from||to<0||to>=P.length)return false;P.splice(to,0,P.splice(from,1)[0]);all();return true}
+let drag=null;
+$('setups').addEventListener('pointerdown',e=>{
+  const h=e.target.closest('[data-drag]');if(!h||drag)return;
+  e.preventDefault();
+  const [i,k]=h.dataset.drag.split(':').map(Number),li=h.closest('li'),ul=li.parentElement,items=[...ul.children];
+  const rs=items.map(x=>x.getBoundingClientRect()),tops=rs.map(x=>x.top+scrollY),mids=rs.map(x=>x.top+scrollY+x.height/2),hgt=rs[k].height;
+  drag={i,k,to:k,li,ul,items,tops,mids,hgt,y0:e.clientY+scrollY,y:e.clientY,id:e.pointerId};
+  h.setPointerCapture(e.pointerId);li.classList.add('drag');ul.classList.add('dragging');
+  const loop=()=>{if(!drag)return;const edge=70;let v=0;if(!drag.moved){drag.raf=requestAnimationFrame(loop);return}
+    if(drag.y<edge)v=-Math.ceil((edge-drag.y)/6);else if(drag.y>innerHeight-edge)v=Math.ceil((drag.y-innerHeight+edge)/6);
+    if(v&&Math.sign(v)!==drag.stop){scrollBy(0,v);update()}drag.raf=requestAnimationFrame(loop)};
+  drag.raf=requestAnimationFrame(loop);
+});
+function update(){
+  const d=drag,dy=d.y+scrollY-d.y0;
+  const n=d.items.length-1,min=d.tops[0]-d.tops[d.k],max=d.tops[n]+(d.mids[n]-d.tops[n])*2-d.hgt-d.tops[d.k];
+  const cy=Math.max(min,Math.min(max,dy));d.stop=dy<=min?-1:dy>=max?1:0;
+  d.li.style.transform=`translateY(${cy}px)`;
+  const top=d.tops[d.k]+cy,bot=top+d.hgt;let to=d.k;
+  d.mids.forEach((m,j)=>{if(j<d.k&&top<m)to--;if(j>d.k&&bot>m)to++});
+  d.to=to;
+  d.items.forEach((x,j)=>{if(j===d.k)return;let s=0;if(j>d.k&&j<=to)s=-d.hgt;if(j<d.k&&j>=to)s=d.hgt;x.style.transform=s?`translateY(${s}px)`:''});
+}
+$('setups').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.y=e.clientY;if(Math.abs(drag.y+scrollY-drag.y0)>10)drag.moved=true;update()});
+const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;cancelAnimationFrame(d.raf);
+  d.items.forEach(x=>x.style.transform='');d.li.classList.remove('drag');d.ul.classList.remove('dragging');
+  if(e.type==='pointerup'&&movePlayer(d.i,d.k,d.to))document.querySelector(`[data-drag="${d.i}:${d.to}"]`)?.focus({preventScroll:true})};
+$('setups').addEventListener('pointerup',endDrag);$('setups').addEventListener('pointercancel',endDrag);
+$('setups').addEventListener('keydown',e=>{const h=e.target.closest('[data-drag]');if(!h||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
+  const [i,k]=h.dataset.drag.split(':').map(Number),to=k+(e.key==='ArrowUp'?-1:1);if(movePlayer(i,k,to))document.querySelector(`[data-drag="${i}:${to}"]`)?.focus()});
 $('setups').addEventListener('toggle',e=>{const i=e.target.dataset.det;if(i!==undefined)e.target.open?openD.add(+i):openD.delete(+i)},true);
 $('setups').addEventListener('change',e=>{
   const n=e.target.dataset.name,m=e.target.dataset.num;
