@@ -47,13 +47,13 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 <main>
 <style>
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tabs button{font:800 22px/1 'Barlow Condensed',sans-serif;background:var(--card);border:3px solid var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs button{font:800 22px/1 'Barlow Condensed',sans-serif;background:var(--card);border:3px solid var(--ce);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs button[aria-pressed=true]{background:var(--c);color:var(--ci)}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .fields label{font:800 18px/1 'Barlow Condensed',sans-serif;display:block}
 .fields input{width:100%;margin-top:6px;font:800 40px/1 'Barlow Condensed',sans-serif;text-align:center}
 .fields input:focus{border-color:var(--t)}
-.show{margin-top:12px;background:var(--t);color:var(--tink);border-radius:18px;padding:14px 18px}
+.show{margin-top:12px;background:var(--t);border:2px solid var(--te,var(--t));color:var(--tink);border-radius:18px;padding:14px 18px}
 .team{font:800 20px/1 'Barlow Condensed',sans-serif;opacity:.8}
 .row{padding:10px 0}
 .row+.row{border-top:2px solid color-mix(in srgb,currentColor 25%,transparent)}
@@ -85,7 +85,7 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .setup .top{display:flex;gap:8px;align-items:center}
 .setup .top input{flex:1;font-weight:600}
 .sw{display:grid;grid-template-columns:repeat(8,minmax(0,40px));gap:5px;margin:10px 0}
-.sw button{width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;background:var(--s)}
+.sw button{width:100%;aspect-ratio:1;min-height:0;padding:0;border-radius:50%;border:3px solid transparent;background:var(--s);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
 .sw button[aria-pressed=true]{border-color:var(--ink)}
 .setup textarea{width:100%;min-height:110px;resize:vertical}
 .setup .go{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
@@ -94,15 +94,17 @@ main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .stamp{font-size:14px;color:var(--mute);margin-top:8px}
 .warn{color:var(--warn);font-weight:600;font-size:15px;margin-top:6px}
 .roster{list-style:none;padding:0;margin:10px 0 0;border-top:1px solid var(--line)}
-.roster li{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.roster input{width:64px;text-align:center;font:800 22px/1 'Barlow Condensed',sans-serif;padding:6px}
+.roster li{display:flex;gap:4px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.roster input{width:56px;margin-right:6px;text-align:center;font:800 22px/1 'Barlow Condensed',sans-serif;padding:6px}
 .roster input.bad{border-color:var(--warn)}
 .roster span{flex:1}
 .roster small{color:var(--mute)}
-.roster button{min-height:40px;padding:0 10px;background:transparent;color:var(--mute)}
+.roster button{min-height:44px;min-width:44px;padding:0;background:transparent;color:var(--mute);font-size:18px}
+.roster button:disabled{opacity:.25}
+.sortb{margin-top:8px;background:transparent;border:1px solid var(--line);font-weight:600}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
-.tcard{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--c);border-radius:14px;overflow:hidden;margin-bottom:12px}
-.tcard .hd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--c);color:var(--ci)}
+.tcard{background:var(--card);border:1px solid var(--line);border-left:8px solid var(--ce);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.tcard .hd{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--c);color:var(--ci);border-bottom:1px solid var(--line)}
 .tcard .hd b{flex:1;font:800 26px/1.1 'Barlow Condensed',sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tcard .hd small{font-weight:600;opacity:.85}
 .tcard .hd button{min-height:44px;background:color-mix(in srgb,var(--ci) 14%,transparent);color:var(--ci);font-weight:600;white-space:nowrap}
@@ -135,7 +137,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 
 <style>
 .log{list-style:none;padding:0;margin:0}
-.log li{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:8px 12px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.log li{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ce);border-radius:10px;padding:8px 12px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
 .log li span{flex:1}
 .log li button{min-height:36px;padding:0 10px;background:transparent;color:var(--mute)}
 </style>
@@ -147,7 +149,8 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 
 <script>
 {
-const COLORS=[['#ffd200','#1a1a1a','Gul'],['#1d5fd1','#fff','Blå'],['#d32f2f','#fff','Rød'],['#2e7d32','#fff','Grønn'],['#111','#fff','Svart'],['#f2f2f2','#111','Hvit'],['#ef6c00','#fff','Oransje'],['#7b1fa2','#fff','Lilla']];
+const COLORS=[['#ffd200','#1a1a1a','Gul'],['#1d5fd1','#fff','Blå'],['#d32f2f','#fff','Rød'],['#2e7d32','#fff','Grønn'],['#111','#fff','Svart','light-dark(#111,#80868e)'],['#fff','#111','Hvit','light-dark(#9aa0a8,#fff)'],['#ef6c00','#fff','Oransje'],['#7b1fa2','#fff','Lilla']];
+const cv=c=>`--c:${c[0]};--ci:${c[1]};--ce:${c[3]||c[0]}`;
 const KEY='speaker-app-v1';
 let st={teams:[{name:'Ellingsrud',col:0,players:[],at:null},{name:'Bortelag',col:1,players:[],at:null}],cur:0,log:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.teams)st=s}catch(e){}
@@ -184,17 +187,17 @@ function dupes(t){const c={};t.players.forEach(p=>c[p.n]=(c[p.n]||0)+1);return O
 function stamp(t){if(!t.at)return 'Ingen liste lagt inn ennå';const d=new Date(t.at);return 'Sist innlest '+d.toLocaleTimeString('no',{hour:'2-digit',minute:'2-digit'})+' · '+t.players.length+' spillere'}
 
 function tabs(){
-  $('tabs').innerHTML=st.teams.map((t,i)=>{const c=COLORS[t.col];return `<button data-t="${i}" aria-pressed="${i===st.cur}" style="--c:${c[0]};--ci:${c[1]}">${esc(t.name)}</button>`}).join('');
+  $('tabs').innerHTML=st.teams.map((t,i)=>{const c=COLORS[t.col];return `<button data-t="${i}" aria-pressed="${i===st.cur}" style="${cv(c)}">${esc(t.name)}</button>`}).join('');
   const c=COLORS[st.teams[st.cur].col];
-  document.documentElement.style.setProperty('--t',c[0]);document.documentElement.style.setProperty('--tink',c[1]);
+  document.documentElement.style.setProperty('--t',c[0]);document.documentElement.style.setProperty('--tink',c[1]);document.documentElement.style.setProperty('--te',c[3]||c[0]);
 }
-const edit=new Set();
+const edit=new Set(),openD=new Set();
 function setups(){
   const ready=st.teams.every(t=>t.players.length)&&!edit.size;
   $('steps').hidden=ready;
   $('oppsett').textContent=ready?'Spillerlister':'Lagoppsett – slik henter du laglistene';
   $('setups').innerHTML=st.teams.map((t,i)=>{const d=dupes(t),c=COLORS[t.col];
-    if(t.players.length&&!edit.has(i))return `<div class="tcard" style="--c:${c[0]};--ci:${c[1]}">
+    if(t.players.length&&!edit.has(i))return `<div class="tcard" style="${cv(c)}">
     <div class="hd"><b>${esc(t.name)}</b><small>${t.players.length} spillere</small><button data-edit="${i}" aria-label="Endre ${esc(t.name)}">⚙ Endre</button></div>
     <ul class="plist">${t.players.map(p=>`<li><b>${p.n}</b><span>${esc(p.name)}${p.c?' <small>(C)</small>':''}</span></li>`).join('')}</ul>
     ${d.length?`<div class="warn">⚠ Samme nummer på flere spillere: ${d.map(esc).join(', ')}</div>`:''}
@@ -206,7 +209,7 @@ function setups(){
     <div class="go"><button data-read="${i}">Les inn liste</button>${t.players.length?`<button class="done" data-done="${i}">Ferdig</button>`:''}</div>
     <div class="stamp">${stamp(t)}</div>
     ${d.length?`<div class="warn">⚠ Samme nummer på flere spillere: ${d.map(esc).join(', ')}</div>`:''}
-    ${t.players.length?`<details><summary>Vis og rett spillere</summary><ul class="roster">${t.players.map((p,k)=>`<li><input data-num="${i}:${k}" inputmode="numeric" maxlength="2" value="${p.n}" class="${d.includes(String(p.n))?'bad':''}" aria-label="Nummer"><span>${esc(p.name)}${p.c?' <small>kaptein</small>':''}</span><button data-del="${i}:${k}" aria-label="Fjern">✕</button></li>`).join('')}</ul></details>`:''}
+    ${t.players.length?`<details data-det="${i}"${openD.has(i)?' open':''}><summary>Vis og organiser spillere</summary><p class="mute" style="margin:2px 0 0">Flytt med pilene for å endre rekkefølgen spillerne vises i.</p><ul class="roster">${t.players.map((p,k,arr)=>`<li><input data-num="${i}:${k}" inputmode="numeric" maxlength="2" value="${p.n}" class="${d.includes(String(p.n))?'bad':''}" aria-label="Nummer"><span>${esc(p.name)}${p.c?' <small>kaptein</small>':''}</span><button data-mv="${i}:${k}:-1" aria-label="Flytt opp"${k?'':' disabled'}>↑</button><button data-mv="${i}:${k}:1" aria-label="Flytt ned"${k<arr.length-1?'':' disabled'}>↓</button><button data-del="${i}:${k}" aria-label="Fjern">✕</button></li>`).join('')}</ul><button class="sortb" data-sort="${i}">Sorter etter nummer</button></details>`:''}
   </div>`}).join('');
 }
 function find(v){if(!v)return null;return st.teams[st.cur].players.find(p=>p.n===+v)||{miss:v}}
@@ -228,7 +231,7 @@ function renderLog(){
   const sc=[0,0];st.log.forEach(e=>{const i=e.ti!=null?e.ti:st.teams.findIndex(t=>t.name===e.team);if(i===0||i===1)sc[i]++});
   const dt=i=>`<i class="dot" style="--c:${COLORS[st.teams[i].col][0]}"></i>`;
   $('score').innerHTML=`(${dt(0)}${esc(st.teams[0].name)} ${sc[0]}–${sc[1]} ${esc(st.teams[1].name)}${dt(1)})`;
-  $('log').innerHTML=st.log.length?st.log.map((e,i)=>`<li style="--c:${COLORS[e.col][0]}"><span><b>${esc(e.team)}</b> · mål #${e.g} ${esc(e.gn)}${e.a?` · assist #${e.a} ${esc(e.an)}`:''}</span><button data-dl="${i}" aria-label="Fjern">✕</button></li>`).join(''):'<li class="mute" style="border:0;background:none;padding:0">Ingen mål logget ennå.</li>';
+  $('log').innerHTML=st.log.length?st.log.map((e,i)=>`<li style="${cv(COLORS[e.col])}"><span><b>${esc(e.team)}</b> · mål #${e.g} ${esc(e.gn)}${e.a?` · assist #${e.a} ${esc(e.an)}`:''}</span><button data-dl="${i}" aria-label="Fjern">✕</button></li>`).join(''):'<li class="mute" style="border:0;background:none;padding:0">Ingen mål logget ennå.</li>';
 }
 function all(){tabs();setups();show();renderLog();save()}
 function clr(){$('iG').value='';$('iA').value='';show()}
@@ -245,16 +248,20 @@ $('setups').addEventListener('click',e=>{
   const r=e.target.closest('[data-read]'),c=e.target.closest('[data-col]'),d=e.target.closest('[data-del]'),ed=e.target.closest('[data-edit]'),dn=e.target.closest('[data-done]');
   if(ed){edit.add(+ed.dataset.edit);setups();document.querySelector(`[data-name="${ed.dataset.edit}"]`)?.closest('.setup').scrollIntoView({block:'start',behavior:'smooth'});return}
   if(dn){edit.delete(+dn.dataset.done);setups();return}
+  const mv=e.target.closest('[data-mv]'),so=e.target.closest('[data-sort]');
+  if(mv){const [i,k,dir]=mv.dataset.mv.split(':').map(Number),P=st.teams[i].players,j=k+dir;if(j<0||j>=P.length)return;[P[k],P[j]]=[P[j],P[k]];all();document.querySelector(`[data-mv="${i}:${j}:${dir}"]`)?.focus();return}
+  if(so){st.teams[+so.dataset.sort].players.sort((x,y)=>x.n-y.n);all();return}
   if(r){const i=+r.dataset.read,ta=document.querySelector(`[data-ta="${i}"]`);const p=parse(ta.value);
     if(!p.length){ta.style.borderColor='var(--warn)';ta.placeholder='Fant ingen spillere – prøv å lime inn på nytt';ta.value='';return}
     st.teams[i].players=p;st.teams[i].at=Date.now();edit.delete(i);all()}
   if(c){const [i,j]=c.dataset.col.split(':').map(Number);st.teams[i].col=j;all()}
   if(d){const [i,k]=d.dataset.del.split(':').map(Number);st.teams[i].players.splice(k,1);all()}
 });
+$('setups').addEventListener('toggle',e=>{const i=e.target.dataset.det;if(i!==undefined)e.target.open?openD.add(+i):openD.delete(+i)},true);
 $('setups').addEventListener('change',e=>{
   const n=e.target.dataset.name,m=e.target.dataset.num;
   if(n!==undefined){st.teams[+n].name=e.target.value.trim()||'Lag';all()}
-  if(m!==undefined){const [i,k]=m.split(':').map(Number),v=e.target.value.replace(/\D/g,'');if(v){st.teams[i].players[k].n=+v;st.teams[i].players.sort((x,y)=>x.n-y.n)}all()}
+  if(m!==undefined){const [i,k]=m.split(':').map(Number),v=e.target.value.replace(/\D/g,'');if(v)st.teams[i].players[k].n=+v;all()}
 });
 all();
 }
