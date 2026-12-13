@@ -33,17 +33,21 @@ h2{font:800 24px/1.1 'Barlow Condensed',sans-serif;margin:26px 0 8px}
 <body>
 <style>
 .bar{background:#1f6b34;color:#ffd200;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
-.bar b{font:800 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;display:block}
+.bar b{font:800 28px/1 'Barlow Condensed',sans-serif;letter-spacing:.5px;display:block;white-space:nowrap}
 .bar small{display:block;font:600 14px/1.2 Inter,sans-serif;color:#fff;opacity:.9;margin-top:2px}
 .intro{background:var(--card);border:1px solid var(--line);border-left:6px solid #1f6b34;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:15px}
 .intro{display:flex;gap:10px;align-items:flex-start;color:light-dark(#1f6b34,#7fd394);font-weight:600}
 .intro p{margin:0}
 .intro svg{flex:none;width:22px;height:22px;margin-top:1px}
 .intro a{color:inherit;font-weight:600}
-.bar i{width:14px;height:14px;border-radius:50%;background:#ffd200;display:block}
+.bar i{width:14px;height:14px;border-radius:50%;background:#ffd200;display:block;flex:none}
+.wake{margin-left:auto;flex:none;min-height:44px;padding:0 10px;border-radius:22px;min-width:64px;background:transparent;color:#ffd200;border:1.5px solid color-mix(in srgb,#ffd200 50%,transparent);font:600 13px/1.1 Inter,sans-serif;white-space:nowrap}
+.wake[aria-pressed=true]{background:#ffd200;color:#1a1a1a;border-color:#ffd200}
+.wake[aria-pressed=false] span:first-child{filter:grayscale(1);opacity:.7}
+.wake.pending{opacity:.65}
 main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 </style>
-<header class="bar"><i></i><div><b>EIL - Speaker</b><small>Målscorer og assist på sekunder – for sekretariatet</small></div></header>
+<header class="bar"><i></i><div><b>EIL - Speaker</b><small>Målscorer og assist på sekunder – for sekretariatet</small></div><button id="wake" class="wake" aria-pressed="false" hidden><span aria-hidden="true">🔆</span> <span id="wakeT">På</span></button></header>
 <main>
 <style>
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -150,7 +154,6 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 <h2>Mållogg <span id="score" style="font-weight:600"></span></h2>
 <ul class="log" id="log"></ul>
 <p class="mute" style="margin-top:28px">Lister og logg lagres bare på denne enheten.</p>
-<p class="mute" id="wake" hidden></p>
 <button id="bNew" style="margin-top:8px;background:transparent;border:1px solid var(--line)">Ny kamp (tøm logg)</button>
 </main>
 
@@ -304,24 +307,30 @@ $('setups').addEventListener('change',e=>{
   if(n!==undefined){st.teams[+n].name=e.target.value.trim()||'Lag';all()}
   if(m!==undefined){const [i,k]=m.split(':').map(Number),v=e.target.value.replace(/\D/g,'');if(v)st.teams[i].players[k].n=+v;all()}
 });
+// Hold skjermen på (valg i topplinjen, lagres i st.wake – mangler det i gamle data, er det på)
+{
+  const b=$('wake'),txt=$('wakeT');let lock=null;
+  const on=()=>st.wake!==false;
+  function paint(){b.setAttribute('aria-pressed',on());b.classList.toggle('pending',on()&&!lock);
+    txt.textContent=on()?(lock?'På':'Trykk'):'Av';b.setAttribute('aria-label','Hold skjermen på: '+(on()?'på':'av'));
+    b.title=on()?'Skjermen holdes på mens appen er åpen. Trykk for å slå av.':'Trykk for å holde skjermen på mens appen er åpen.'}
+  async function sync(){
+    if(on()&&!lock&&document.visibilityState==='visible'){
+      try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;paint()})}catch(e){}
+    }else if(!on()&&lock){const l=lock;lock=null;await l.release().catch(()=>{})}
+    paint();
+  }
+  if('wakeLock' in navigator){
+    b.hidden=false;
+    b.onclick=()=>{st.wake=!on();save();sync()};
+    document.addEventListener('visibilitychange',sync);
+    document.addEventListener('pointerdown',()=>{if(on()&&!lock)sync()},{passive:true});
+    sync();
+  }
+}
 all();
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-// Hold skjermen på mens appen er åpen
-{
-  const w=document.getElementById('wake');let lock=null;
-  const say=t=>{w.textContent=t;w.hidden=false};
-  async function keepOn(){
-    if(!('wakeLock' in navigator)){say('Denne telefonen lar ikke appen holde skjermen på. Skru av automatisk skjermlås i innstillingene under kamp.');return}
-    if(lock||document.visibilityState!=='visible')return;
-    try{lock=await navigator.wakeLock.request('screen');say('🔆 Skjermen holdes på mens appen er åpen.');
-      lock.addEventListener('release',()=>{lock=null})}
-    catch(e){say('Fikk ikke holde skjermen på ennå – trykk et sted i appen.')}
-  }
-  keepOn();
-  document.addEventListener('visibilitychange',keepOn);
-  document.addEventListener('pointerdown',keepOn,{passive:true});
-}
 </script>
 </body>
 </html>
