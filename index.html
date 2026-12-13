@@ -118,7 +118,9 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .plist b{width:30px;text-align:right;font:800 22px/1 'Barlow Condensed',sans-serif}
 .plist small{color:var(--mute)}
 .tcard .warn{padding:0 14px 10px}
-.setup .done{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)}
+.tcard .setup{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+.tcard .ros{padding:0 14px 12px}
+.tcard .ros .warn{padding:0}
 .dot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--mute);vertical-align:.08em;margin:0 .25em}
 </style>
 <div class="intro" id="intro" style="margin-top:26px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.3" r="1.4" fill="currentColor"/><rect x="10.8" y="10.2" width="2.4" height="7.8" rx="1.2" fill="currentColor"/></svg><p>Tast draktnummeret på den som scoret (og den som ga assist), så kommer navnene opp stort – klare til å leses opp i høyttaleren.</p></div>
@@ -195,7 +197,7 @@ function tabs(){
   const c=COLORS[st.teams[st.cur].col];
   document.documentElement.style.setProperty('--t',c[0]);document.documentElement.style.setProperty('--tink',c[1]);document.documentElement.style.setProperty('--te',c[3]||c[0]);
 }
-const edit=new Set(),openD=new Set();
+const edit=new Set();
 function setups(){
   const ready=st.teams.every(t=>t.players.length)&&!edit.size;
   $('steps').hidden=ready;
@@ -206,14 +208,19 @@ function setups(){
     <ul class="plist">${t.players.map(p=>`<li><b>${p.n}</b><span>${esc(p.name)}${p.c?' <small>(C)</small>':''}</span></li>`).join('')}</ul>
     ${d.length?`<div class="warn">⚠ Samme nummer på flere spillere: ${d.map(esc).join(', ')}</div>`:''}
   </div>`;
-    return `<div class="setup">
+    const ro=t.players.length?`<div class="ros"><p class="mute" style="margin:8px 0 0">Hold og dra i ≡ for å endre rekkefølgen spillerne vises i.</p><ul class="roster">${t.players.map(p=>`<li><input data-num="${i}:${t.players.indexOf(p)}" inputmode="numeric" maxlength="2" value="${p.n}" class="${d.includes(String(p.n))?'bad':''}" aria-label="Nummer"><span>${esc(p.name)}${p.c?' <small>kaptein</small>':''}</span><button data-del="${i}:${t.players.indexOf(p)}" aria-label="Fjern">✕</button><button class="handle" data-drag="${i}:${t.players.indexOf(p)}" aria-label="Flytt ${esc(p.name)} (dra, eller bruk piltastene)">≡</button></li>`).join('')}</ul>
+    ${d.length?`<div class="warn">⚠ Samme nummer på flere spillere: ${d.map(esc).join(', ')}</div>`:''}
+    <button class="sortb" data-sort="${i}">Sorter etter nummer</button></div>`:'';
+    return `<div class="tcard" style="${cv(c)}">
+    <div class="hd"><b>${esc(t.name)}</b><small>${t.players.length?t.players.length+' spillere':'ingen liste'}</small>${t.players.length?`<button data-done="${i}">✓ Ferdig</button>`:''}</div>
+    ${ro}
+    <div class="setup">
     <div class="top"><input data-name="${i}" value="${esc(t.name)}" aria-label="Lagnavn"></div>
     <div class="sw">${COLORS.map((c,j)=>`<button data-col="${i}:${j}" aria-pressed="${t.col===j}" style="--s:${c[0]}" aria-label="${c[2]}"></button>`).join('')}</div>
-    <textarea data-ta="${i}" placeholder="Lim inn spillerlista her"></textarea>
-    <div class="go"><button data-read="${i}">Les inn liste</button>${t.players.length?`<button class="done" data-done="${i}">Ferdig</button>`:''}</div>
+    <textarea data-ta="${i}" placeholder="Lim inn ny spillerliste her"></textarea>
+    <div class="go"><button data-read="${i}">Les inn liste</button></div>
     <div class="stamp">${stamp(t)}</div>
-    ${d.length?`<div class="warn">⚠ Samme nummer på flere spillere: ${d.map(esc).join(', ')}</div>`:''}
-    ${t.players.length?`<details data-det="${i}"${openD.has(i)?' open':''}><summary>Vis og organiser spillere</summary><p class="mute" style="margin:2px 0 0">Hold og dra i ≡ for å endre rekkefølgen spillerne vises i.</p><ul class="roster">${t.players.map((p,k,arr)=>`<li><input data-num="${i}:${k}" inputmode="numeric" maxlength="2" value="${p.n}" class="${d.includes(String(p.n))?'bad':''}" aria-label="Nummer"><span>${esc(p.name)}${p.c?' <small>kaptein</small>':''}</span><button data-del="${i}:${k}" aria-label="Fjern">✕</button><button class="handle" data-drag="${i}:${k}" aria-label="Flytt ${esc(p.name)} (dra, eller bruk piltastene)">≡</button></li>`).join('')}</ul><button class="sortb" data-sort="${i}">Sorter etter nummer</button></details>`:''}
+    </div>
   </div>`}).join('');
 }
 function find(v){if(!v)return null;return st.teams[st.cur].players.find(p=>p.n===+v)||{miss:v}}
@@ -250,7 +257,7 @@ $('bNew').onclick=()=>{st.log=[];all()};
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b){st.log.splice(+b.dataset.dl,1);all()}});
 $('setups').addEventListener('click',e=>{
   const r=e.target.closest('[data-read]'),c=e.target.closest('[data-col]'),d=e.target.closest('[data-del]'),ed=e.target.closest('[data-edit]'),dn=e.target.closest('[data-done]');
-  if(ed){edit.add(+ed.dataset.edit);setups();document.querySelector(`[data-name="${ed.dataset.edit}"]`)?.closest('.setup').scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(ed){edit.add(+ed.dataset.edit);setups();document.querySelector(`[data-name="${ed.dataset.edit}"]`)?.closest('.tcard').scrollIntoView({block:'start',behavior:'smooth'});return}
   if(dn){edit.delete(+dn.dataset.done);setups();return}
   const so=e.target.closest('[data-sort]');
   if(so){st.teams[+so.dataset.sort].players.sort((x,y)=>x.n-y.n);all();return}
@@ -291,7 +298,6 @@ const endDrag=e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;
 $('setups').addEventListener('pointerup',endDrag);$('setups').addEventListener('pointercancel',endDrag);
 $('setups').addEventListener('keydown',e=>{const h=e.target.closest('[data-drag]');if(!h||!['ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();
   const [i,k]=h.dataset.drag.split(':').map(Number),to=k+(e.key==='ArrowUp'?-1:1);if(movePlayer(i,k,to))document.querySelector(`[data-drag="${i}:${to}"]`)?.focus()});
-$('setups').addEventListener('toggle',e=>{const i=e.target.dataset.det;if(i!==undefined)e.target.open?openD.add(+i):openD.delete(+i)},true);
 $('setups').addEventListener('change',e=>{
   const n=e.target.dataset.name,m=e.target.dataset.num;
   if(n!==undefined){st.teams[+n].name=e.target.value.trim()||'Lag';all()}
