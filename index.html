@@ -41,13 +41,15 @@ h2{font:800 24px/1.1 'Barlow Condensed',sans-serif;margin:26px 0 8px}
 .intro svg{flex:none;width:22px;height:22px;margin-top:1px}
 .intro a{color:inherit;font-weight:600}
 .bar i{width:14px;height:14px;border-radius:50%;background:#ffd200;display:block;flex:none}
-.wake{margin-left:auto;flex:none;min-height:44px;padding:0 10px;border-radius:22px;min-width:64px;background:transparent;color:#ffd200;border:1.5px solid color-mix(in srgb,#ffd200 50%,transparent);font:600 13px/1.1 Inter,sans-serif;white-space:nowrap}
-.wake[aria-pressed=true]{background:#ffd200;color:#1a1a1a;border-color:#ffd200}
-.wake[aria-pressed=false] span:first-child{filter:grayscale(1);opacity:.7}
-.wake.pending{opacity:.65}
+.wake{margin-left:auto;flex:none;min-height:44px;padding:2px 0 2px 6px;background:transparent;color:#ffd200;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px/1 Inter,sans-serif;white-space:nowrap}
+.wake .trk{width:42px;height:26px;border-radius:13px;border:2px solid #ffd200;position:relative;transition:background .15s}
+.wake .knb{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#ffd200;transition:transform .15s}
+.wake[aria-checked=true] .trk{background:#ffd200}
+.wake[aria-checked=true] .knb{background:#1f6b34;transform:translateX(16px)}
+.wake.pending{opacity:.5}
 main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 </style>
-<header class="bar"><i></i><div><b>EIL - Speaker</b><small>Målscorer og assist på sekunder – for sekretariatet</small></div><button id="wake" class="wake" aria-pressed="false" hidden><span aria-hidden="true">🔆</span> <span id="wakeT">På</span></button></header>
+<header class="bar"><i></i><div><b>EIL - Speaker</b><small>Målscorer og assist på sekunder</small></div><button id="wake" class="wake" role="switch" aria-checked="false" hidden><span class="lbl">Alltid på</span><span class="trk" aria-hidden="true"><span class="knb"></span></span></button></header>
 <main>
 <style>
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -307,24 +309,24 @@ $('setups').addEventListener('change',e=>{
   if(n!==undefined){st.teams[+n].name=e.target.value.trim()||'Lag';all()}
   if(m!==undefined){const [i,k]=m.split(':').map(Number),v=e.target.value.replace(/\D/g,'');if(v)st.teams[i].players[k].n=+v;all()}
 });
-// Hold skjermen på (valg i topplinjen, lagres i st.wake – mangler det i gamle data, er det på)
+// Hold skjermen på (bryter i topplinjen, lagres i st.wake – av som standard).
+// Ønsket på, men telefonen holder ikke skjermen på: bryteren vises dempet i AV-stilling, og et trykk prøver igjen.
 {
-  const b=$('wake'),txt=$('wakeT');let lock=null;
-  const on=()=>st.wake!==false;
-  function paint(){b.setAttribute('aria-pressed',on());b.classList.toggle('pending',on()&&!lock);
-    txt.textContent=on()?(lock?'På':'Trykk'):'Av';b.setAttribute('aria-label','Hold skjermen på: '+(on()?'på':'av'));
-    b.title=on()?'Skjermen holdes på mens appen er åpen. Trykk for å slå av.':'Trykk for å holde skjermen på mens appen er åpen.'}
-  async function sync(){
+  const b=$('wake');let lock=null,busy=null;
+  const on=()=>st.wake===true;
+  function paint(){const ok=on()&&!!lock;b.setAttribute('aria-checked',ok);b.classList.toggle('pending',on()&&!lock);
+    b.setAttribute('aria-label','Skjerm alltid på');b.title='Hold skjermen alltid på mens appen er åpen'}
+  function sync(){if(busy)return busy;busy=(async()=>{
     if(on()&&!lock&&document.visibilityState==='visible'){
-      try{lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;paint()})}catch(e){}
+      try{const l=await navigator.wakeLock.request('screen');
+        if(on()){lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null;paint()})}else await l.release().catch(()=>{})}catch(e){}
     }else if(!on()&&lock){const l=lock;lock=null;await l.release().catch(()=>{})}
-    paint();
-  }
+    paint()})().finally(()=>{busy=null});return busy}
   if('wakeLock' in navigator){
     b.hidden=false;
-    b.onclick=()=>{st.wake=!on();save();sync()};
+    b.onclick=async()=>{if(busy)await busy;if(on()&&!lock){sync();return}st.wake=!on();save();sync()};
     document.addEventListener('visibilitychange',sync);
-    document.addEventListener('pointerdown',()=>{if(on()&&!lock)sync()},{passive:true});
+    document.addEventListener('pointerdown',e=>{if(on()&&!lock&&!e.target.closest('#wake'))sync()},{passive:true});
     sync();
   }
 }
