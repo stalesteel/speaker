@@ -150,6 +150,7 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 <h2>Mållogg <span id="score" style="font-weight:600"></span></h2>
 <ul class="log" id="log"></ul>
 <p class="mute" style="margin-top:28px">Lister og logg lagres bare på denne enheten.</p>
+<p class="mute" id="wake" hidden></p>
 <button id="bNew" style="margin-top:8px;background:transparent;border:1px solid var(--line)">Ny kamp (tøm logg)</button>
 </main>
 
@@ -306,6 +307,21 @@ $('setups').addEventListener('change',e=>{
 all();
 }
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Hold skjermen på mens appen er åpen
+{
+  const w=document.getElementById('wake');let lock=null;
+  const say=t=>{w.textContent=t;w.hidden=false};
+  async function keepOn(){
+    if(!('wakeLock' in navigator)){say('Denne telefonen lar ikke appen holde skjermen på. Skru av automatisk skjermlås i innstillingene under kamp.');return}
+    if(lock||document.visibilityState!=='visible')return;
+    try{lock=await navigator.wakeLock.request('screen');say('🔆 Skjermen holdes på mens appen er åpen.');
+      lock.addEventListener('release',()=>{lock=null})}
+    catch(e){say('Fikk ikke holde skjermen på ennå – trykk et sted i appen.')}
+  }
+  keepOn();
+  document.addEventListener('visibilitychange',keepOn);
+  document.addEventListener('pointerdown',keepOn,{passive:true});
+}
 </script>
 </body>
 </html>
